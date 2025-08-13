@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Sky Dodger</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="stylesheet" href="style.css">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+  <div id="wrap">
+    <header>
+      <h1>Sky Dodger</h1>
+      <button id="installBtn" class="btn" hidden>Install</button>
+    </header>
+
+    <canvas id="game" width="360" height="600" aria-label="Sky Dodger Game"></canvas>
+
+    <div id="ui">
+      <div class="row">
+        <span>স্কোর: <b id="score">0</b></span>
+        <span>সেরা: <b id="best">0</b></span>
+      </div>
+      <div class="row controls">
+        <button id="left" class="btn">◀</button>
+        <button id="pause" class="btn">⏸</button>
+        <button id="right" class="btn">▶</button>
+      </div>
+      <div id="msg"></div>
+      <button id="restart" class="btn primary">আবার শুরু</button>
+    </div>
+
+    <footer>
+      <small>Touch/drag বা ◀ ▶ দিয়ে খেলুন</small>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+  <script>
+    // Service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+    // PWA install prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+    });
+    installBtn?.addEventListener('click', async () => {
+      installBtn.hidden = true;
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      }
+    });
+  </script>
+</body>
+  </html>
